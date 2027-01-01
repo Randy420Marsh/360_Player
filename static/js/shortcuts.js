@@ -36,8 +36,8 @@ document.addEventListener("keydown", (e) => {
   }
 
   // Arrow pan
-  if (is360 && e.key === "ArrowUp") { window.nudgePan?.(0, -6); return; }
-  if (is360 && e.key === "ArrowDown") { window.nudgePan?.(0, 6); return; }
+  if (is360 && e.key === "ArrowUp") { window.nudgePan?.(0, 6); return; }
+  if (is360 && e.key === "ArrowDown") { window.nudgePan?.(0, -6); return; }
   if (is360 && e.key === "ArrowLeft") { window.nudgePan?.(-6, 0); return; }
   if (is360 && e.key === "ArrowRight") { window.nudgePan?.(6, 0); return; }
 

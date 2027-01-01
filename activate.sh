@@ -15,7 +15,7 @@ fi
 
 # Activate into current shell
 source "$SCRIPT_DIR/.360/bin/activate" && \
-uv pip install -r requirements.txt
+uv pip install -r "$SCRIPT_DIR/requirements.txt"
 
 
 echo "Virtual environment activated."
@@ -24,5 +24,5 @@ echo "Pip:    $(pip --version)"
 echo
 echo "Use 'deactivate' to exit."
 
-python -s server.py
+python -s "$SCRIPT_DIR/server.py"
 
