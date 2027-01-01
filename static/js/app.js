@@ -12,7 +12,8 @@ function loadStream() {
     .then(r => r.json())
     .then(data => {
       if (data.error) {
-        document.getElementById("stream-title").innerText = data.error;
+        document.getElementById("stream-title").innerText = "No stream loaded";
+        showPlayerMessage(data.error);
         return;
       }
 
@@ -35,7 +36,8 @@ function loadStream() {
       playStream(resolvedStreams[currentQuality]);
     })
     .catch(err => {
-      document.getElementById("stream-title").innerText = "Failed to load stream";
+      document.getElementById("stream-title").innerText = "No stream loaded";
+      showPlayerMessage("The player's server did not answer. Is server.py still running?");
       console.error(err);
     });
 }

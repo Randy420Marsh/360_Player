@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify, render_template
-from streamlink import Streamlink
+from streamlink import NoPluginError, Streamlink
 import requests
 import re
 from urllib.parse import urlparse
@@ -76,9 +76,11 @@ def resolve():
             "streams": streams
         })
 
+    except NoPluginError:
+        return jsonify({"error": "Streamlink does not support this site. Try a direct link to the stream (.m3u8) or video."}), 422
     except Exception as e:
         # Still JSON, but clearer for debugging
-        return jsonify({"error": f"Streamlink failed: {str(e)}"}), 422
+        return jsonify({"error": f"Streamlink failed: {str(e) or type(e).__name__}"}), 422
 
 if __name__ == "__main__":
-    app.run(host="localhost", port=8081, debug=True)
+    app.run(host="localhost", port=8081)

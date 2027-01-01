@@ -22,6 +22,8 @@
   const previewBorderToggle = document.getElementById("previewBorderToggle");
   const previewBorderColor = document.getElementById("previewBorderColor");
 
+  const playerMessage = document.getElementById("playerMessage");
+
   // Playback state
   let hls = null;
   let mode = "normal"; // "normal" | "360"
@@ -34,7 +36,8 @@
   let videoTexture = null;
 
   const radius = 500;
-  let lon = 0;
+  const FRONT = 180; // the middle of the video; 0 is its edge, behind the viewer
+  let lon = FRONT;
   let lat = 0;
   let isUserInteracting = false;
   let onDownX = 0, onDownY = 0, onDownLon = 0, onDownLat = 0;
@@ -62,7 +65,14 @@
   let videoPumpId = null;    // Tracks the video frame callback loop
 
   // -------- Public API --------
+  // Says over the player why nothing plays; an empty text removes the message
+  window.showPlayerMessage = function showPlayerMessage(text) {
+    playerMessage.textContent = text || "";
+    playerMessage.classList.toggle("hidden", !text);
+  };
+
   window.playStream = function playStream(url) {
+    window.showPlayerMessage("");
     const u = String(url || "");
     const isM3U8 = /\.m3u8(\?|#|$)/i.test(u);
 
@@ -79,6 +89,18 @@
 
     if (isM3U8 && window.Hls && window.Hls.isSupported()) {
       hls = new window.Hls({ enableWorker: true });
+      let repaired = false;
+      hls.on(window.Hls.Events.ERROR, (_, data) => {
+        if (!data.fatal) return;
+        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && !repaired) {
+          repaired = true;
+          hls.recoverMediaError();
+          return;
+        }
+        window.showPlayerMessage(data.type === window.Hls.ErrorTypes.NETWORK_ERROR
+          ? "This stream could not be loaded. The link may be dead, or its site does not let other pages play it."
+          : "This browser cannot play this stream.");
+      });
       hls.loadSource(u);
       hls.attachMedia(video);
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
@@ -118,7 +140,7 @@
   };
 
   window.resetView = function resetView() {
-    lon = 0;
+    lon = FRONT;
     lat = 0;
     setFov(75);
   };
@@ -196,6 +218,14 @@
         applyPreviewGeometry();
       }
       invalidate();
+    });
+
+    video.addEventListener("loadeddata", () => {
+      if (!video.videoWidth) window.showPlayerMessage("Only sound: this browser does not know the video's picture format, often H.265 (HEVC).");
+    });
+    video.addEventListener("error", () => {
+      if (hls || !video.getAttribute("src")) return; // hls.js reports its own errors
+      window.showPlayerMessage("This video could not be played. The link may be dead, its site may not let other pages play it, or this browser does not know the format.");
     });
 
     // Start/Stop the render loop based on playback
